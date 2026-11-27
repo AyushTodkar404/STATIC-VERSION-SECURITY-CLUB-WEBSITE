@@ -193,6 +193,10 @@ assert(!/awareness\/awareness\.js/i.test(scriptJs), 'script.js does not leak int
 assert(!/github\.com/i.test(indexHtml), 'index.html removes GitHub repository link across all devices');
 assert(!/github/i.test(scriptJs.match(/function render[\s\S]*?<\/article><\/div>'/)?.[0] || ''), 'script.js fallback omits GitHub repository references');
 assert(/#matrix-background,\s*#matrix-toggle/i.test(stylesCss), 'styles.css disables matrix rain canvas and toggle on mobile');
+assert(!/\.flagship-divider\s*\{[^}]*linear-gradient/i.test(stylesCss), 'flagship-divider uses solid border instead of cyan fade gradient');
+assert(!/<span class="form-step-num">/i.test(scriptJs.match(/function submissionFormMarkup[\s\S]*?<\/form>/)?.[0] || ''), 'submissionFormMarkup omits fake multi-step number badges');
+assert(!/pillar-bullet/i.test(scriptJs), 'flagshipsMarkup omits diamond glyph bullets');
+assert(/Course Outcomes \(COs\)/i.test(scriptJs) && /CO1/i.test(scriptJs) && /CO4/i.test(scriptJs), 'aboutMarkup retains all formal Course Outcomes and syllabus data');
 
 console.log('\n==========================================');
 console.log('TEST SUMMARY: ' + pass + ' PASSED, ' + fail + ' FAILED');

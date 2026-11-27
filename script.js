@@ -216,7 +216,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
   }
 
   function aboutMarkup() {
-    return '<div class="split-content"><article class="info-panel"><p class="eyebrow">Our purpose</p><h2>Security is a team sport.</h2><p>We believe cybersecurity grows through curiosity, responsible practice and people willing to share what they learn.</p></article><article class="info-panel"><p class="eyebrow">Our principles</p><h2>Learn openly. Build responsibly.</h2><p>We create beginner-friendly spaces for secure coding, digital safety, ethical hacking, research and defence.</p></article></div>'
+    return '<div class="split-content"><article class="info-panel"><p class="eyebrow">Our purpose</p><h2>Curiosity, practice, and community.</h2><p>We believe cybersecurity grows through curiosity, responsible practice and people willing to share what they learn.</p></article><article class="info-panel"><p class="eyebrow">Our principles</p><h2>Learn openly. Build responsibly.</h2><p>We create beginner-friendly spaces for secure coding, digital safety, ethical hacking, research and defence.</p></article></div>'
       + '<div class="about-vision-mission"><section class="info-panel course-panel" aria-labelledby="about-vision-heading"><p class="eyebrow">Our Vision</p><h2 id="about-vision-heading">A secure and socially responsible digital ecosystem</h2><p>To establish a center in the field of security that develops ethically grounded, industry-ready professionals who innovate, research, and contribute to building a secure and socially responsible digital ecosystem.</p></section><section class="info-panel course-panel" aria-labelledby="about-mission-heading"><p class="eyebrow">Our Mission</p><h2 id="about-mission-heading">Learn, act ethically, and keep innovating</h2><ul class="mission-list"><li>To develop industry-ready security professionals through hands-on training, practical exposure, and modern tools.</li><li>To foster ethical practices, digital responsibility, and integrity in the use of technology.</li><li>To promote innovation, research, and continuous learning while preparing students for certifications, careers, and real-world challenges.</li></ul></section></div>'
       + '<div class="about-coursework"><section class="info-panel course-panel" aria-labelledby="course-objectives-heading"><p class="eyebrow">Course Objectives</p><h2 id="course-objectives-heading">Key objectives of the Security Club</h2><p>The key objectives of the Security Club are:</p><ol class="course-objectives"><li>To provide training in industry-relevant cybersecurity tools, frameworks, and methodologies.</li><li>To enhance students’ preparedness for internships, certifications, and placements in cybersecurity roles.</li><li>To encourage research, innovation, and project-based learning within security domains.</li><li>To promote ethical hacking practices through structured awareness programs and practical sessions.</li><li>To foster responsible digital conduct through interactive workshops and seminars.</li></ol></section>'
       + '<section class="info-panel course-panel" aria-labelledby="course-outcomes-heading"><p class="eyebrow">Course Outcomes (COs)</p><h2 id="course-outcomes-heading">Students will be able to:</h2><div class="course-outcomes"><article class="course-outcome"><h3>CO1</h3><p>Define fundamental digital security concepts, threats, vulnerabilities and ethical principles, and explain industry practices, commonly used cybersecurity tools and methodologies.</p></article><article class="course-outcome"><h3>CO2</h3><p>Apply digital security concepts, tools, and methodologies to implement security practices and address cybersecurity challenges through practical hands-on activities and competitions.</p></article><article class="course-outcome"><h3>CO3</h3><p>Analyze digital security threats, vulnerabilities, security solutions, and ethical implications to determine appropriate mitigation strategies and evaluate their effectiveness in practical scenarios.</p></article><article class="course-outcome"><h3>CO4</h3><p>Create innovative digital security solutions, awareness initiatives, and technical portfolios to address identified security challenges while demonstrating teamwork, effective communication, and responsible digital conduct.</p></article></div></section></div>';
@@ -398,12 +398,14 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
         + '</div>'
       : '';
 
-    const controlsBar = '<div class="team-controls-bar awareness-controls-bar">'
-      + '<div class="team-years awareness-years" role="group" aria-label="Select awareness campaign year">'
-      + yearButtons
-      + '</div>'
-      + categoryFilters
-      + '</div>';
+    const controlsBar = (years.length > 1 || categories.length > 1)
+      ? '<div class="team-controls-bar awareness-controls-bar">'
+        + '<div class="team-years awareness-years" role="group" aria-label="Select awareness campaign year">'
+        + yearButtons
+        + '</div>'
+        + categoryFilters
+        + '</div>'
+      : '';
 
     const cardsHtml = items.map(function (item, index) {
       const year = String(item.year || item.tenure || '2026-27').trim();
@@ -414,7 +416,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
       const tipsList = Array.isArray(item.tips) && item.tips.length
         ? '<div class="awareness-tips"><p class="awareness-tips-title">Key Safety Rules:</p><ul class="awareness-tips-list">'
           + item.tips.map(function (tip) {
-            return '<li><span class="awareness-tip-icon" aria-hidden="true">•</span><span>' + escapeHtml(tip) + '</span></li>';
+            return '<li>' + escapeHtml(tip) + '</li>';
           }).join('')
           + '</ul></div>'
         : '';
@@ -537,14 +539,9 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     }
 
     const cardsHtml = items.map(function (item, index) {
-      const numTag = 'Flagship 0' + (index + 1);
-      const isSiege = item.badge === 'siege' || /siege/i.test(item.title);
-      const emblemSvg = isSiege
-        ? '<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M24 4 L40 10 V22 C40 32 32 40 24 44 C16 40 8 32 8 22 V10 Z" stroke="var(--cyan)" fill="rgba(0,229,255,0.06)"/><path d="M24 14 L32 24 L24 34 L16 24 Z" stroke="var(--green)"/><circle cx="24" cy="24" r="3" fill="var(--green)"/></svg>'
-        : '<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="3" stroke="var(--cyan)" fill="rgba(0,229,255,0.06)"/><path d="M16 20 L24 14 L32 20" stroke="var(--green)"/><path d="M16 28 L24 34 L32 28" stroke="var(--green)"/><circle cx="24" cy="24" r="2.5" fill="var(--cyan)"/></svg>';
-
+      const numTag = 'Flagship';
       const pillars = (item.pillars || []).map(function (p) {
-        return '<span class="flagship-pillar-tag"><span class="pillar-bullet" aria-hidden="true">◈</span>' + escapeHtml(p) + '</span>';
+        return '<span class="flagship-pillar-tag">' + escapeHtml(p) + '</span>';
       }).join('');
 
       return '<article class="card flagship-card">'
@@ -553,7 +550,6 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
         + '<span class="flagship-num-pill">' + escapeHtml(numTag) + '</span>'
         + '<span class="flagship-status-pill">' + escapeHtml(item.status || item.cycle || '2026-27 Edition') + '</span>'
         + '</div>'
-        + '<div class="flagship-emblem">' + emblemSvg + '</div>'
         + '</div>'
         + '<div class="card-body flagship-card-body">'
         + (item.format ? '<p class="flagship-format-tag">' + escapeHtml(item.format) + '</p>' : '')
@@ -746,7 +742,6 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
   function submissionFormMarkup() {
     return '<form class="contact-panel contact-form submission-form-panel" id="student-submission-form">'
       + '<div class="form-section-header">'
-      + '<span class="form-step-num">01</span>'
       + '<div class="form-step-meta">'
       + '<h3>Personal Details</h3>'
       + '<p>Your name and primary contact information.</p>'
@@ -765,7 +760,6 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
       + '<input id="submission-phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98201 23456" required>'
       + '</div>'
       + '<div class="form-section-header">'
-      + '<span class="form-step-num">02</span>'
       + '<div class="form-step-meta">'
       + '<h3>Academic Details</h3>'
       + '<p>Your current year and division at DBIT.</p>'
@@ -790,7 +784,6 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
       + '<option value="Other">Other / not listed</option>'
       + '</select></div></div></div>'
       + '<div class="form-section-header">'
-      + '<span class="form-step-num">03</span>'
       + '<div class="form-step-meta">'
       + '<h3>Your Interests</h3>'
       + '<p>What topics, tools, or goals would you like to explore?</p>'
@@ -943,7 +936,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     if (key === 'home') {
       content = {
         lede: 'Security Club DBIT is a campus community for students interested in practical cybersecurity. Learn through hands-on workshops, CTFs, and collaborative labs.',
-        body: '<div class="home-hero-visual"></div><div class="home-actions"><a class="button button-primary" href="#/events">Explore events →</a><a class="button button-ghost" href="#/about">Meet the club</a></div><section class="intro"><p class="eyebrow">Our Approach</p><h2>You do not need to be a hacker to start.</h2><p>We make the first step practical, collaborative and beginner-friendly. Join our sessions, try a lab, and build real skills at your own pace.</p></section><section class="opportunities"><div class="stat"><strong>Hands-on Labs</strong><span>Workshops &amp; practical defense</span></div><div class="stat"><strong>CTF Challenges</strong><span>Interactive beginner-friendly labs</span></div><div class="stat"><strong>Open Community</strong><span>Zero prerequisites to start</span></div></section>'
+        body: '<div class="home-hero-visual"></div><div class="home-actions"><a class="button button-primary" href="#/events">Explore events →</a><a class="button button-ghost" href="#/about">Meet the club</a></div><section class="intro"><p class="eyebrow">Our Approach</p><h2>Practical cybersecurity, zero prerequisites.</h2><p>We make the first step practical, collaborative and beginner-friendly. Join our sessions, try a lab, and build real skills at your own pace.</p></section><section class="opportunities"><div class="stat"><strong>Hands-on Labs</strong><span>Workshops &amp; practical defense</span></div><div class="stat"><strong>CTF Challenges</strong><span>Interactive beginner-friendly labs</span></div><div class="stat"><strong>Open Community</strong><span>Zero prerequisites to start</span></div></section>'
       };
     } else if (key === 'events') {
       content = { lede: 'Workshops, bootcamps, and technical sessions organized by Security Club DBIT across academic years.', body: eventsMarkup(window.eventsData || []) };
@@ -983,7 +976,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     } else if (key === 'privacy') {
       content = {
         lede: 'Our commitments to student privacy, data minimization, and responsible cybersecurity research.',
-        body: '<div class="split-content"><article class="info-panel"><p class="eyebrow">Data & Privacy</p><h2>Zero Tracking. Zero Storage.</h2><p>This static website does not set tracking cookies, load third-party analytics pixels, or store data on any server. Any details you enter in the submission or contact forms are compiled locally and handed directly to your own Gmail or WhatsApp client. We never monetize or distribute student data.</p></article><article class="info-panel"><p class="eyebrow">Ethics & Conduct</p><h2>Defend. Disclose. Do No Harm.</h2><p>Security Club DBIT teaches defensive security, ethical research, and collaborative problem-solving. All club activities, labs, and CTFs operate within designated sandbox environments. Members pledge to respect digital boundaries, comply with institutional codes, and uphold professional integrity.</p></article></div>'
+        body: '<div class="split-content"><article class="info-panel"><p class="eyebrow">Data & Privacy</p><h2>Private by design, stored nowhere.</h2><p>This static website does not set tracking cookies, load third-party analytics pixels, or store data on any server. Any details you enter in the submission or contact forms are compiled locally and handed directly to your own Gmail or WhatsApp client. We never monetize or distribute student data.</p></article><article class="info-panel"><p class="eyebrow">Ethics & Conduct</p><h2>Ethical boundaries and responsible practice.</h2><p>Security Club DBIT teaches defensive security, ethical research, and collaborative problem-solving. All club activities, labs, and CTFs operate within designated sandbox environments. Members pledge to respect digital boundaries, comply with institutional codes, and uphold professional integrity.</p></article></div>'
       };
     } else if (key === 'notFound') {
       content = {
