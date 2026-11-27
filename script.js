@@ -991,7 +991,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
         body: '<div class="split-content"><article class="info-panel"><p class="eyebrow">Status · 404</p><h2>Page Not Found</h2><p>The link you followed may be broken or the page may have been moved. Return to the home page or contact the team.</p><div class="home-actions" style="margin-top:1.5rem"><a class="button button-primary" href="#/">Return to Home →</a><a class="button button-ghost" href="#/contact">Contact the club</a></div></article></div>'
       };
     } else {
-      content = { lede: 'This page is presented as a public static information page. There is no login, account system or private data in this version.', body: '<div class="split-content"><article class="info-panel"><p class="eyebrow">Static workspace</p><h2>' + pages[key].label + '</h2><p>Use this space to publish the club’s current work, resources and updates directly from the GitHub repository.</p></article><article class="info-panel"><p class="eyebrow">How it works</p><h2>GitHub is the editor.</h2><p>Update the HTML, CSS, JavaScript and image folders, then commit and push. The hosted page reflects the repository contents.</p></article></div>' };
+      content = { lede: 'This section is currently being updated with latest materials.', body: '<div class="split-content"><article class="info-panel"><p class="eyebrow">Information</p><h2>' + (pages[key] ? pages[key].label : 'Overview') + '</h2><p>Details and updates for this section will be published soon. Please check back shortly or get in touch with our team.</p><div class="home-actions" style="margin-top:1.5rem"><a class="button button-primary" href="#/">Return to Home →</a><a class="button button-ghost" href="#/contact">Contact Coordinators</a></div></article></div>' };
     }
     app.innerHTML = shell(key, content);
     if (key === 'home') mountSecurityLogo(app.querySelector('.home-hero-visual'));
@@ -1042,13 +1042,13 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
 
   function setupMatrix() {
     if (!matrixCanvas) return;
+    const isMobileQuery = window.matchMedia('(max-width: 768px)');
     const context = matrixCanvas.getContext('2d');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const toggleButton = document.querySelector('#matrix-toggle');
     if (!context) return;
     const characters = '0101010123456789ABCDEF$#*+-<>/';
-    const isMobile = window.innerWidth < 768;
-    const fontSize = isMobile ? 18 : 14;
+    const fontSize = 14;
     let width = 0;
     let height = 0;
     let drops = [];
@@ -1058,12 +1058,24 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     let isScrolling = false;
     let scrollResumeTimer = 0;
 
+    function isMobile() {
+      return isMobileQuery.matches || window.innerWidth <= 768;
+    }
+
     function resize() {
+      if (isMobile()) {
+        pause();
+        matrixCanvas.width = 0;
+        matrixCanvas.height = 0;
+        matrixCanvas.style.display = 'none';
+        return;
+      }
+      matrixCanvas.style.display = 'block';
       const newWidth = window.innerWidth;
       const newHeight = window.innerHeight;
       if (newWidth === width && Math.abs(newHeight - height) < 120) return;
-      // On mobile / low power devices, lock pixel ratio to 1.0 to eliminate fillRect overhead. Desktop max 1.25.
-      const pixelRatio = newWidth < 768 ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.25);
+      // Lock pixel ratio to max 1.25 for crisp performance
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
       width = newWidth;
       height = newHeight;
       matrixCanvas.width = Math.round(width * pixelRatio);
@@ -1076,7 +1088,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
 
     function draw() {
       animationFrame = 0;
-      if (document.hidden || !isStreamActive || isScrolling) return;
+      if (isMobile() || document.hidden || !isStreamActive || isScrolling) return;
       context.fillStyle = 'rgba(11, 15, 18, 0.16)';
       context.fillRect(0, 0, width, height);
       context.font = fontSize + "px 'JetBrains Mono', monospace";
@@ -1113,7 +1125,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     }
 
     function resume() {
-      if (!document.hidden && isStreamActive && !reducedMotion.matches && !isScrolling && !animationFrame && !animationTimer) {
+      if (!isMobile() && !document.hidden && isStreamActive && !reducedMotion.matches && !isScrolling && !animationFrame && !animationTimer) {
         animationFrame = window.requestAnimationFrame(draw);
       }
     }

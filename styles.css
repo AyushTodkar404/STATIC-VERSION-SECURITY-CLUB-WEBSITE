@@ -2879,9 +2879,12 @@ img.card-image.is-loaded,
 }
 
 @media (max-width: 768px) {
-  /* Mobile phones: remove Stream On/Off toggle completely */
+  /* Mobile phones: remove Matrix canvas flowing letters and Stream toggle completely */
+  #matrix-background,
+  #matrix-toggle,
   .site-header #matrix-toggle,
-  .site-header .hud-toggle-btn {
+  .site-header .hud-toggle-btn,
+  .hud-toggle-btn {
     display: none !important;
   }
 

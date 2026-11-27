@@ -190,6 +190,9 @@ assert(!/ctf-cat-pill/i.test(scriptJs), 'script.js ctfMarkup removes pill soup i
 assert(/<details class="ctf-hint-details"/i.test(scriptJs), 'script.js ctfMarkup uses semantic native <details> for hints');
 assert(/<code>/i.test(scriptJs), 'script.js ctfMarkup wraps code strings in semantic <code> elements');
 assert(!/awareness\/awareness\.js/i.test(scriptJs), 'script.js does not leak internal source paths to public visitors in empty states');
+assert(!/github\.com/i.test(indexHtml), 'index.html removes GitHub repository link across all devices');
+assert(!/github/i.test(scriptJs.match(/function render[\s\S]*?<\/article><\/div>'/)?.[0] || ''), 'script.js fallback omits GitHub repository references');
+assert(/#matrix-background,\s*#matrix-toggle/i.test(stylesCss), 'styles.css disables matrix rain canvas and toggle on mobile');
 
 console.log('\n==========================================');
 console.log('TEST SUMMARY: ' + pass + ' PASSED, ' + fail + ' FAILED');
