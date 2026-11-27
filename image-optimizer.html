@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#05080c">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0f12">
   <title>Image Optimizer · Security Club DBIT</title>
   <style>
     :root { color-scheme: dark; font: 16px/1.55 Inter, system-ui, sans-serif; background: #05080c; color: #e5f3f8; }
@@ -72,8 +73,11 @@
       });
     }
 
+    let activeObjectUrls = [];
     optimizeButton.addEventListener('click', async function () {
       const files = Array.from(imageInput.files || []);
+      activeObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+      activeObjectUrls = [];
       results.replaceChildren();
       if (!files.length) {
         status.textContent = 'Select at least one JPG, PNG, or WebP image first.';
@@ -89,7 +93,9 @@
           const outputName = baseName + '.webp';
           const link = document.createElement('a');
           link.className = 'download';
-          link.href = URL.createObjectURL(output.blob);
+          const objectUrl = URL.createObjectURL(output.blob);
+          activeObjectUrls.push(objectUrl);
+          link.href = objectUrl;
           link.download = outputName;
           link.textContent = 'Download ' + outputName;
           const row = document.createElement('article');

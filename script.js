@@ -5,27 +5,29 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
   const navigation = document.querySelector('.site-nav');
   const menuButton = document.querySelector('.menu-toggle');
   const matrixCanvas = document.querySelector('#matrix-background');
+  const metaDesc = document.querySelector('meta[name="description"]');
 
   const pages = {
-    home: { label: 'Welcome', title: 'Explore cybersecurity hands-on at DBIT.', eyebrow: 'Student Community' },
-    about: { label: 'About Us', title: 'Learn how the digital world works—and how to protect it.', eyebrow: 'About Security Club' },
-    awareness: { label: 'Security Awareness', title: 'Campus guides, comics, and safety notes.', eyebrow: 'Awareness' },
-    events: { label: 'Events', title: 'Workshops, talks, and past sessions.', eyebrow: 'Events' },
-    flagships: { label: 'Flagships', title: 'Annual club programs.', eyebrow: 'Flagships' },
-    team: { label: 'Team', title: 'Faculty mentors, alumni, and student team.', eyebrow: 'People' },
-    gallery: { label: 'Gallery', title: 'Photos from sessions and workshops.', eyebrow: 'Gallery' },
-    membership: { label: 'Membership', title: 'Open to every student at DBIT.', eyebrow: 'Join Us' },
-    submission: { label: 'Submission', title: 'Join Security Club DBIT', eyebrow: 'Membership Form' },
-    contact: { label: 'Contact', title: 'Reach out to the coordinators.', eyebrow: 'Contact' },
-    ctf: { label: 'CTF', title: 'Practice Challenges', eyebrow: 'Capture the Flag' },
-    privacy: { label: 'Privacy & Ethics', title: 'Student privacy and responsible practice.', eyebrow: 'Conduct & Privacy' },
-    notFound: { label: '404 - Not Found', title: 'Page not found.', eyebrow: 'Status · 404' }
+    home: { label: 'Home', title: 'Explore cybersecurity hands-on at DBIT.', eyebrow: 'Student Community', description: 'Security Club DBIT — student cybersecurity community at Don Bosco Institute of Technology exploring workshops, labs, and campus CTFs.' },
+    about: { label: 'About', title: 'Learn how the digital world works, and how to protect it.', eyebrow: 'About Security Club', description: 'Mission, vision, objectives, and course outcomes of Security Club DBIT at Don Bosco Institute of Technology.' },
+    awareness: { label: 'Awareness', title: 'Campus guides, comics, and safety notes.', eyebrow: 'Security Awareness', description: 'Cybersecurity awareness comics, posters, and campus safety guides from Security Club DBIT.' },
+    events: { label: 'Events', title: 'Workshops, talks, and past sessions.', eyebrow: 'Events', description: 'Workshops, guest talks, bootcamps, and past sessions hosted by Security Club DBIT.' },
+    flagships: { label: 'Flagships', title: 'Annual club programs.', eyebrow: 'Flagships', description: 'Annual flagship cybersecurity competitions and buildathons organized by Security Club DBIT.' },
+    team: { label: 'Team', title: 'Faculty mentors, alumni, and student team.', eyebrow: 'People', description: 'Meet the faculty mentors, alumni advisors, and student council running Security Club DBIT.' },
+    gallery: { label: 'Gallery', title: 'Photos from sessions and workshops.', eyebrow: 'Gallery', description: 'Photos from Security Club DBIT workshops, bootcamps, and campus cybersecurity events.' },
+    membership: { label: 'Membership', title: 'Open to every student at DBIT.', eyebrow: 'Join Us', description: 'How to join Security Club DBIT — open to students from every branch and year.' },
+    submission: { label: 'Join', title: 'Join Security Club DBIT', eyebrow: 'Membership Form', description: 'Submit your interest to join Security Club DBIT via Gmail or WhatsApp.' },
+    contact: { label: 'Contact', title: 'Reach out to the coordinators.', eyebrow: 'Contact', description: 'Contact Security Club DBIT coordinators for workshops, events, or collaborations.' },
+    ctf: { label: 'CTF', title: 'Practice Challenges', eyebrow: 'Capture the Flag', description: 'Beginner-friendly Capture the Flag practice challenges for DBIT students.' },
+    privacy: { label: 'Privacy & Ethics', title: 'Student privacy and responsible practice.', eyebrow: 'Conduct & Privacy', description: 'Static-site student privacy approach and responsible cybersecurity lab ethics at DBIT.' },
+    notFound: { label: '404 - Not Found', title: 'Page not found.', eyebrow: 'Error 404', description: 'Requested page could not be found on Security Club DBIT.' }
   };
 
   const linkOrder = ['home', 'about', 'awareness', 'events', 'flagships', 'team', 'gallery', 'membership', 'submission', 'contact', 'ctf'];
   navigation.innerHTML = linkOrder.map(function (key) {
     return '<a href="#/' + key + '" data-page="' + key + '">' + pages[key].label + '</a>';
   }).join('');
+  const navLinks = navigation.querySelectorAll('a');
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, function (character) {
@@ -49,24 +51,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
 
   app.addEventListener('error', function (event) {
     const failedImage = event.target;
-    if (!(failedImage instanceof HTMLImageElement)) return;
-
-    // Ordered extension attempts to recover mismatched case or file format variants
-    const extensions = ['.webp', '.jpg', '.JPG', '.jpeg', '.png'];
-    const currentSrc = failedImage.src || '';
-    const triedCount = parseInt(failedImage.dataset.fallbackCount || '0', 10);
-
-    if (triedCount < extensions.length) {
-      const currentExtMatch = currentSrc.match(/\.(webp|jpg|jpeg|png)$/i);
-      if (currentExtMatch) {
-        const nextExt = extensions[(extensions.indexOf(currentExtMatch[0]) + 1) % extensions.length];
-        failedImage.dataset.fallbackCount = String(triedCount + 1);
-        failedImage.src = currentSrc.replace(/\.(webp|jpg|jpeg|png)$/i, nextExt);
-        return;
-      }
-    }
-
-    if (!failedImage.hasAttribute('data-image-fallback')) return;
+    if (!(failedImage instanceof HTMLImageElement) || !failedImage.hasAttribute('data-image-fallback')) return;
     const fallback = document.createElement('div');
     fallback.className = (failedImage.className || 'card-image') + ' image-fallback-box';
     fallback.setAttribute('role', 'img');
@@ -77,6 +62,9 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
 
   function shell(key, content) {
     const page = (Object.prototype.hasOwnProperty.call(pages, key) && pages[key]) || pages.notFound;
+    if (content.heroHtml) {
+      return '<div class="page section-shell">' + content.heroHtml + content.body + '</div>';
+    }
     return '<div class="page section-shell"><section class="page-hero"><div><p class="eyebrow">' + escapeHtml(page.eyebrow) + '</p><h1>' + escapeHtml(page.title) + '</h1><p class="hero-lede">' + escapeHtml(content.lede) + '</p></div></section>' + content.body + '</div>';
   }
 
@@ -94,12 +82,12 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
       const departmentAttr = item.department ? ' data-team-department="' + escapeHtml(item.department) + '"' : '';
       const yearAttr = item.tenure ? ' data-team-year-target="' + escapeHtml(item.tenure) + '"' : '';
       const highlightClass = isLeader ? ' is-leadership' : '';
-      const roleLine = escapeHtml(item.role || 'Member') + (item.tenure ? ' · ' + escapeHtml(item.tenure) : '');
+      const roleLine = escapeHtml(item.role || 'Member') + (item.tenure ? ', ' + escapeHtml(item.tenure) : '');
 
       const linkedinLink = item.linkedin
         ? '<a class="team-linkedin-link" href="' + escapeHtml(item.linkedin) + '" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile for ' + escapeHtml(item.name) + '" title="View LinkedIn Profile">'
           + '<svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><path fill="currentColor" d="M5.2 3.5a2.2 2.2 0 1 1-.1 4.4 2.2 2.2 0 0 1 .1-4.4ZM3.3 9.5h3.8v11.2H3.3zM9.2 9.5h3.6V11h.1a4 4 0 0 1 3.6-2c3.9 0 4.6 2.5 4.6 5.7v6h-3.8v-5.3c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9v5.4H9.2z"/></svg>'
-          + '<span>LinkedIn</span><span class="team-link-arrow" aria-hidden="true">↗</span></a>'
+          + '<span>LinkedIn</span></a>'
         : '';
 
       const bioHtml = (item.bio || item.description)
@@ -118,14 +106,19 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     }).join('') + '</div>';
   }
 
-  function cards(items, type) {
-    return '<div class="card-grid ' + (type || '') + '">' + items.map(function (item, index) {
-      const isTop = index < 2;
-      const photo = item.image ? image(item.image, '+', item.name || item.title || item.alt, '', isTop) : '<div class="card-image card-placeholder" aria-hidden="true"></div>';
-      const eventAttribute = type === 'event-grid' ? ' data-event-id="' + escapeHtml(item.title) + '"' : '';
-      const eventHint = type === 'event-grid' ? '<p class="card-action-hint">View event details →</p>' : '';
-      const highlightClass = item.highlight ? ' card-highlight' : '';
-      return '<article class="card' + (type === 'event-grid' ? ' event-card' : '') + highlightClass + '"' + eventAttribute + '>' + photo + '<div class="card-body">' + (item.meta ? '<p class="card-meta">' + item.meta + '</p>' : '') + '<h3>' + escapeHtml(item.name || item.title) + '</h3>' + (item.role ? '<p class="role">' + escapeHtml(item.role) + '</p>' : '') + '<p>' + escapeHtml(item.description || item.bio || '') + '</p>' + eventHint + '</div></article>';
+  function eventCards(items, allItems) {
+    return '<div class="card-grid event-grid">' + items.map(function (item, index) {
+      const photo = item.image
+        ? image(item.image, '+', item.title || item.alt, '', index < 2)
+        : '<div class="card-image card-placeholder" aria-hidden="true"></div>';
+      const sourceIndex = allItems.indexOf(item);
+      return '<article class="card event-card" data-event-index="' + sourceIndex + '" data-event-id="' + escapeHtml(item.title) + '">'
+        + photo + '<div class="card-body">'
+        + (item.meta ? '<p class="card-meta">' + escapeHtml(item.meta) + '</p>' : '')
+        + '<h2>' + escapeHtml(item.title) + '</h2>'
+        + '<p>' + escapeHtml(item.description || '') + '</p>'
+        + '<p class="card-action-hint">View event details</p>'
+        + '</div></article>';
     }).join('') + '</div>';
   }
 
@@ -224,7 +217,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
   }
   function eventDetailsMarkup(event) {
     const files = (event.attachments || []).map(function (file) {
-      return '<li><a class="button button-ghost attachment-link" href="' + escapeHtml(file.path) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(file.label || file.path) + ' ↗</a><span>' + escapeHtml(file.type || 'File') + '</span></li>';
+      return '<li><a class="button button-ghost attachment-link" href="' + escapeHtml(file.path) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(file.label || file.path) + '</a><span>' + escapeHtml(file.type || 'File') + '</span></li>';
     }).join('');
 
     const objectivesHtml = (event.objectives && event.objectives.length) ? '<h3>Objectives</h3><ol class="event-objectives">' + event.objectives.map(function (item) {
@@ -242,7 +235,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     if (event.venue) metaParts.push(escapeHtml(event.venue));
     if (event.speaker) metaParts.push('Speaker: ' + escapeHtml(event.speaker));
 
-    return '<div class="event-detail-overlay" role="dialog" aria-modal="true" aria-label="Event details"><div class="event-detail"><button class="event-detail-close" type="button" aria-label="Close event details">×</button><p class="eyebrow">' + escapeHtml(event.type || 'Event') + '</p><h2>' + escapeHtml(event.title) + '</h2><p class="event-detail-meta">' + metaParts.join(' · ') + '</p><p>' + escapeHtml(event.description || '') + '</p>' + objectivesHtml + outcomesHtml + '<h3>Attached files</h3>' + (files ? '<ul class="attachment-list">' + files + '</ul>' : '<p class="muted">No files are attached to this event yet.</p>') + '</div></div>';
+    return '<div class="event-detail-overlay" role="dialog" aria-modal="true" aria-labelledby="event-detail-title"><div class="event-detail"><button class="event-detail-close" type="button" aria-label="Close event details">×</button><p class="eyebrow">' + escapeHtml(event.type || 'Event') + '</p><h2 id="event-detail-title">' + escapeHtml(event.title) + '</h2><p class="event-detail-meta">' + metaParts.join(' — ') + '</p><p>' + escapeHtml(event.description || '') + '</p>' + objectivesHtml + outcomesHtml + '<h3>Attached files</h3>' + (files ? '<ul class="attachment-list">' + files + '</ul>' : '<p class="muted">No files are attached to this event yet.</p>') + '</div></div>';
   }
 
   function eventYear(date) {
@@ -262,14 +255,38 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
       });
     if (!years.length) return '<p class="team-empty">Events will be listed here.</p>';
     const initialYear = years[0];
-    const buttons = years.map(function (year) {
-      return '<button class="gallery-year-button event-year-button' + (year === initialYear ? ' is-active' : '') + '" type="button" data-event-year="' + escapeHtml(year) + '" aria-pressed="' + (year === initialYear) + '">' + escapeHtml(year) + '</button>';
-    }).join('');
+    const buttons = years.length > 1
+      ? '<div class="event-years" role="group" aria-label="Filter events by year">'
+        + years.map(function (year) {
+          return '<button class="gallery-year-button event-year-button' + (year === initialYear ? ' is-active' : '') + '" type="button" data-event-year="' + escapeHtml(year) + '" aria-pressed="' + (year === initialYear) + '">' + escapeHtml(year) + '</button>';
+        }).join('')
+        + '</div>'
+      : '';
     const groups = years.map(function (year) {
       const yearItems = items.filter(function (item) { return eventYear(item.date) === year; });
-      return '<section class="event-year-group" data-event-year-group="' + escapeHtml(year) + '" aria-label="Events in ' + escapeHtml(year) + '"' + (year === initialYear ? '' : ' hidden') + '>' + cards(yearItems, 'event-grid') + '</section>';
+      return '<section class="event-year-group" data-event-year-group="' + escapeHtml(year) + '" aria-label="Events in ' + escapeHtml(year) + '"' + (year === initialYear ? '' : ' hidden') + '>' + eventCards(yearItems, items) + '</section>';
     }).join('');
-    return '<div class="event-browser"><div class="event-years" role="group" aria-label="Filter events by year">' + buttons + '</div>' + groups + '</div>';
+    return '<div class="event-browser">' + buttons + groups + '</div>';
+  }
+
+  function trapFocus(container) {
+    if (!container || container.dataset.focusTrapBound) return;
+    container.dataset.focusTrapBound = 'true';
+    container.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      const focusables = Array.from(container.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'))
+        .filter(function (el) { return !el.closest('[hidden]'); });
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
   }
 
   function bindPillGroup(buttons, onSelect) {
@@ -308,13 +325,16 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
         group.hidden = group.dataset.eventYearGroup !== btn.dataset.eventYear;
       });
     });
-    const cards = document.querySelectorAll('[data-event-id]');
-    cards.forEach(function (card) {
+    const eventCards = document.querySelectorAll('[data-event-id]');
+    eventCards.forEach(function (card) {
       card.setAttribute('tabindex', '0');
       const open = function () {
-        const event = items.find(function (item) { return item.title === card.dataset.eventId; });
+        const idx = parseInt(card.dataset.eventIndex, 10);
+        const event = Number.isInteger(idx) && items[idx] ? items[idx] : items.find(function (item) { return item.title === card.dataset.eventId; });
         if (!event) return;
-        const lastActive = document.activeElement;
+        const existingModal = document.querySelector('.event-detail-overlay');
+        if (existingModal) existingModal.remove();
+        const lastActive = card;
         document.body.insertAdjacentHTML('beforeend', eventDetailsMarkup(event));
         const modal = document.querySelector('.event-detail-overlay');
         const closeBtn = modal.querySelector('.event-detail-close');
@@ -325,21 +345,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
         };
         closeBtn.addEventListener('click', close);
         modal.addEventListener('click', function (eventTarget) { if (eventTarget.target === modal) close(); });
-        modal.addEventListener('keydown', function (e) {
-          if (e.key === 'Tab') {
-            const focusables = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-            if (!focusables.length) return;
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-            if (e.shiftKey && document.activeElement === first) {
-              e.preventDefault();
-              last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-              e.preventDefault();
-              first.focus();
-            }
-          }
-        });
+        trapFocus(modal);
         closeBtn.focus();
         document.body.classList.add('event-is-open');
       };
@@ -445,14 +451,14 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
       return '<article class="card awareness-card" data-awareness-year-target="' + escapeHtml(year) + '" data-awareness-cat="' + escapeHtml(catFilter) + '">'
         + photoHtml
         + '<div class="card-body awareness-card-body">'
-        + '<p class="awareness-date">' + escapeHtml(metaParts.join(' · ')) + '</p>'
-        + '<h3 class="awareness-card-title">' + escapeHtml(item.title) + '</h3>'
+        + '<p class="awareness-date">' + escapeHtml(metaParts.join(' — ')) + '</p>'
+        + '<h2 class="awareness-card-title">' + escapeHtml(item.title) + '</h2>'
         + '<p class="awareness-card-desc">' + escapeHtml(item.description || '') + '</p>'
         + tipsList
         + '<div class="awareness-card-actions">'
         + (item.image
-          ? '<button class="button button-ghost button-sm awareness-preview-btn" type="button" data-awareness-image="' + escapeHtml(item.image) + '" data-awareness-title="' + escapeHtml(item.title) + '" data-awareness-desc="' + escapeHtml(item.description || '') + '">View Poster</button>'
-            + '<a class="button button-primary button-sm" href="' + escapeHtml(item.image) + '" target="_blank" rel="noopener noreferrer">Open Image ↗</a>'
+          ? '<button class="button button-ghost button-sm awareness-preview-btn" type="button" data-awareness-image="' + escapeHtml(item.image) + '" data-awareness-title="' + escapeHtml(item.title) + '" data-awareness-desc="' + escapeHtml(item.description || '') + '">Enlarge poster</button>'
+            + '<a class="button button-primary button-sm" href="' + escapeHtml(item.image) + '" target="_blank" rel="noopener noreferrer">Open image</a>'
           : '')
         + '</div>'
         + '</div>'
@@ -461,14 +467,14 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
 
     const emptyNotice = '<div class="awareness-empty" hidden><p class="team-empty">No awareness campaigns found for this selection.</p></div>';
 
-    const lightbox = '<div class="awareness-lightbox" hidden role="dialog" aria-modal="true" aria-label="Expanded awareness poster">'
+    const lightbox = '<div class="awareness-lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="awareness-lightbox-title">'
       + '<button class="awareness-lightbox-close" type="button" aria-label="Close image">×</button>'
       + '<div class="awareness-lightbox-dialog">'
       + '<img alt="" class="awareness-lightbox-img">'
       + '<div class="awareness-lightbox-info">'
-      + '<h3 class="awareness-lightbox-title"></h3>'
+      + '<h3 id="awareness-lightbox-title" class="awareness-lightbox-title"></h3>'
       + '<p class="awareness-lightbox-caption"></p>'
-      + '<a class="button button-primary button-sm awareness-lightbox-link" href="#" target="_blank" rel="noopener noreferrer">Open Original ↗</a>'
+      + '<a class="button button-primary button-sm awareness-lightbox-link" href="#" target="_blank" rel="noopener noreferrer">Open original</a>'
       + '</div>'
       + '</div>'
       + '</div>';
@@ -533,6 +539,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
 
     if (closeBtn) closeBtn.addEventListener('click', closeActiveLightbox);
     if (lightbox) {
+      trapFocus(lightbox);
       lightbox.addEventListener('click', function (e) {
         if (e.target === lightbox) closeActiveLightbox();
       });
@@ -557,12 +564,12 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
         + '</div>'
         + '<div class="card-body flagship-card-body">'
         + (item.format ? '<p class="flagship-format-tag">' + escapeHtml(item.format) + '</p>' : '')
-        + '<h3 class="flagship-title">' + escapeHtml(item.title) + '</h3>'
+        + '<h2 class="flagship-title">' + escapeHtml(item.title) + '</h2>'
         + '<p class="flagship-desc">' + escapeHtml(item.description) + '</p>'
         + (pillars ? '<div class="flagship-pillars">' + pillars + '</div>' : '')
         + '<div class="flagship-card-actions">'
-        + '<a class="button button-primary button-sm" href="#/submission">Register Interest →</a>'
-        + '<a class="button button-ghost button-sm" href="#/contact">Ask Details →</a>'
+        + '<a class="button button-primary button-sm" href="#/submission">Register interest</a>'
+        + '<a class="button button-ghost button-sm" href="#/contact">Ask details</a>'
         + '</div>'
         + '</div>'
         + '</article>';
@@ -599,18 +606,17 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
         + '<div class="ctf-card-header">'
         + '<div class="ctf-card-meta">'
         + '<span class="ctf-meta-cat">' + escapeHtml(catName) + '</span>'
-        + '<span class="ctf-meta-dot" aria-hidden="true">·</span>'
         + '<span class="ctf-meta-diff">' + escapeHtml(diffName) + '</span>'
         + '</div>'
         + '<span class="ctf-points-tag">' + escapeHtml(c.points) + ' pts</span>'
         + '</div>'
         + '<div class="card-body ctf-card-body">'
-        + '<h3 class="ctf-card-title">' + escapeHtml(c.title) + '</h3>'
+        + '<h2 class="ctf-card-title">' + escapeHtml(c.title) + '</h2>'
         + '<p class="ctf-card-desc">' + safeDesc + '</p>'
         + hintHtml
         + '<form class="ctf-flag-form" data-ctf-form-id="' + escapeHtml(c.id) + '">'
         + '<div class="ctf-input-group">'
-        + '<input type="text" class="ctf-flag-input" placeholder="SC{flag_token}" required aria-label="Enter flag for ' + escapeHtml(c.title) + '">'
+        + '<input type="text" class="ctf-flag-input" placeholder="SC{flag_token}" required aria-required="true" aria-label="Enter flag for ' + escapeHtml(c.title) + '">'
         + '<button type="submit" class="button button-primary button-sm ctf-submit-btn">Submit Flag</button>'
         + '</div>'
         + '<div class="ctf-feedback" aria-live="polite"></div>'
@@ -664,7 +670,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
       const btn = card.querySelector('.ctf-submit-btn');
       const feedback = card.querySelector('.ctf-feedback');
       if (input) {
-        input.value = challenge.flag || 'SC{FLAG_VERIFIED}';
+        if (!input.value.trim()) input.value = 'Flag verified';
         input.disabled = true;
       }
       if (btn) {
@@ -686,7 +692,6 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
 
     async function checkEnteredFlag(val, challenge) {
       const clean = val.trim().toLowerCase();
-      if (challenge.flag && clean === String(challenge.flag).trim().toLowerCase()) return true;
       if (challenge.flagHash && window.crypto && window.crypto.subtle) {
         try {
           const enc = new TextEncoder().encode(clean);
@@ -733,31 +738,31 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     return '<form class="contact-panel contact-form submission-form-panel" id="student-submission-form">'
       + '<div class="form-section-header">'
       + '<div class="form-step-meta">'
-      + '<h3>Personal Details</h3>'
+      + '<h2>Personal Details</h2>'
       + '<p>Your name and contact details.</p>'
       + '</div></div>'
       + '<div class="form-row-2">'
       + '<div class="form-field">'
-      + '<label for="submission-name">Full Name <span class="req">*</span></label>'
-      + '<input id="submission-name" name="name" autocomplete="name" placeholder="e.g. Aarav Sharma" required>'
+      + '<label for="submission-name">Full Name <span class="req" aria-hidden="true">*</span></label>'
+      + '<input id="submission-name" name="name" autocomplete="name" placeholder="e.g. Aarav Sharma" required aria-required="true">'
       + '</div>'
       + '<div class="form-field">'
-      + '<label for="submission-email">Gmail Address <span class="req">*</span></label>'
-      + '<input id="submission-email" name="email" type="email" autocomplete="email" placeholder="aarav.sharma@gmail.com" required>'
+      + '<label for="submission-email">Gmail Address <span class="req" aria-hidden="true">*</span></label>'
+      + '<input id="submission-email" name="email" type="email" autocomplete="email" placeholder="aarav.sharma@gmail.com" required aria-required="true">'
       + '</div></div>'
       + '<div class="form-field">'
-      + '<label for="submission-phone">WhatsApp / Phone Number <span class="req">*</span></label>'
-      + '<input id="submission-phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98201 23456" required>'
+      + '<label for="submission-phone">WhatsApp / Phone Number <span class="req" aria-hidden="true">*</span></label>'
+      + '<input id="submission-phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98201 23456" required aria-required="true">'
       + '</div>'
       + '<div class="form-section-header">'
       + '<div class="form-step-meta">'
-      + '<h3>Academic Details</h3>'
+      + '<h2>Academic Details</h2>'
       + '<p>Your current year and division at DBIT.</p>'
       + '</div></div>'
       + '<div class="submission-details">'
       + '<div class="form-field">'
-      + '<label for="submission-year">Year of Study <span class="req">*</span></label>'
-      + '<div class="select-wrapper"><select id="submission-year" name="year" required>'
+      + '<label for="submission-year">Year of Study <span class="req" aria-hidden="true">*</span></label>'
+      + '<div class="select-wrapper"><select id="submission-year" name="year" required aria-required="true">'
       + '<option value="">Choose your year</option>'
       + '<option value="FE">FE (First Year)</option>'
       + '<option value="SE">SE (Second Year)</option>'
@@ -765,8 +770,8 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
       + '<option value="BE">BE (Fourth Year)</option>'
       + '</select></div></div>'
       + '<div class="form-field">'
-      + '<label for="submission-division">Division <span class="req">*</span></label>'
-      + '<div class="select-wrapper"><select id="submission-division" name="division" required>'
+      + '<label for="submission-division">Division <span class="req" aria-hidden="true">*</span></label>'
+      + '<div class="select-wrapper"><select id="submission-division" name="division" required aria-required="true">'
       + '<option value="">Choose your division</option>'
       + '<option value="A">Division A</option>'
       + '<option value="B">Division B</option>'
@@ -775,12 +780,12 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
       + '</select></div></div></div>'
       + '<div class="form-section-header">'
       + '<div class="form-step-meta">'
-      + '<h3>Your Interests</h3>'
+      + '<h2>Your Interests</h2>'
       + '<p>Topics or workshops you want to explore.</p>'
       + '</div></div>'
       + '<div class="form-field">'
-      + '<label for="submission-reason">Reason to Join the Club <span class="req">*</span></label>'
-      + '<textarea id="submission-reason" name="reason" rows="4" placeholder="I want to learn web security, try beginner CTFs, and build practical skills." required></textarea>'
+      + '<label for="submission-reason">Reason to Join the Club <span class="req" aria-hidden="true">*</span></label>'
+      + '<textarea id="submission-reason" name="reason" rows="4" placeholder="I want to learn web security, try beginner CTFs, and build practical skills." required aria-required="true"></textarea>'
       + '</div>'
       + '<div class="form-field">'
       + '<label for="submission-query">Question (optional)</label>'
@@ -788,64 +793,63 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
       + '</div>'
       + '<p class="form-help">Nothing is stored on this page. Choosing a button below opens a pre-filled draft in Gmail or WhatsApp so you can check and send it yourself.</p>'
       + '<div class="submission-actions">'
-      + '<button class="button button-primary" type="submit" name="destination" value="gmail">Open in Gmail ↗</button>'
-      + '<button class="button button-ghost" type="submit" name="destination" value="whatsapp">Open in WhatsApp ↗</button>'
+      + '<button class="button button-primary" type="submit" name="destination" value="gmail">Open in Gmail</button>'
+      + '<button class="button button-ghost" type="submit" name="destination" value="whatsapp">Open in WhatsApp</button>'
       + '</div></form>';
   }
 
   function contactMarkup() {
     return '<div class="contact-layout"><div class="contact-panel"><p class="eyebrow">Contact Details</p>'
       + '<span class="contact-email">securityclubdbit@gmail.com</span>'
-      + '<p>WhatsApp / Phone: <a href="https://wa.me/918369448072" target="_blank" rel="noopener noreferrer">+91 83694 48072</a></p>'
+      + '<p>WhatsApp / Phone: <a class="inline-contact-link" href="https://wa.me/918369448072" target="_blank" rel="noopener noreferrer">+91 83694 48072</a></p>'
       + '<p>Location: Don Bosco Institute of Technology, Kurla, Mumbai</p>'
       + '<p>Write to us with questions about workshops, sessions, or campus collaborations.</p>'
       + '<div class="home-actions">'
-      + '<a class="button button-primary" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=securityclubdbit%40gmail.com" target="_blank" rel="noopener noreferrer">Write on Gmail ↗</a>'
-      + '<a class="button button-ghost" href="https://wa.me/918369448072" target="_blank" rel="noopener noreferrer">Message on WhatsApp ↗</a>'
+      + '<a class="button button-primary" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=securityclubdbit%40gmail.com" target="_blank" rel="noopener noreferrer">Write on Gmail</a>'
+      + '<a class="button button-ghost" href="https://wa.me/918369448072" target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>'
       + '</div></div>'
       + '<form class="contact-panel contact-form" id="contact-form">'
       + '<div class="form-section-header">'
       + '<div class="form-step-meta">'
-      + '<h3>Send a Message</h3>'
+      + '<h2>Send a Message</h2>'
       + '<p>Questions, session ideas, or collaboration enquiries.</p>'
       + '</div></div>'
       + '<div class="form-field">'
-      + '<label for="contact-name">Your Name <span class="req">*</span></label>'
-      + '<input id="contact-name" name="name" placeholder="e.g. Rohan Desai" required>'
+      + '<label for="contact-name">Your Name <span class="req" aria-hidden="true">*</span></label>'
+      + '<input id="contact-name" name="name" placeholder="e.g. Rohan Desai" required aria-required="true">'
       + '</div>'
       + '<div class="form-field">'
-      + '<label for="contact-email">Email Address <span class="req">*</span></label>'
-      + '<input id="contact-email" name="email" type="email" placeholder="rohan.desai@gmail.com" required>'
+      + '<label for="contact-email">Email Address <span class="req" aria-hidden="true">*</span></label>'
+      + '<input id="contact-email" name="email" type="email" placeholder="rohan.desai@gmail.com" required aria-required="true">'
       + '</div>'
       + '<div class="form-field">'
-      + '<label for="contact-message">Message <span class="req">*</span></label>'
-      + '<textarea id="contact-message" name="message" rows="5" placeholder="Write your message or question here..." required></textarea>'
+      + '<label for="contact-message">Message <span class="req" aria-hidden="true">*</span></label>'
+      + '<textarea id="contact-message" name="message" rows="5" placeholder="Write your message or question here..." required aria-required="true"></textarea>'
       + '</div>'
       + '<p class="form-help">Submitting opens a Gmail draft in a new tab so you can review and send your message directly.</p>'
-      + '<button class="button button-primary" type="submit">Open Gmail draft ↗</button>'
+      + '<button class="button button-primary" type="submit">Open Gmail draft</button>'
       + '</form></div>';
   }
 
   function galleryMarkup(items) {
     const years = extractYears(items, function (item) { return item.folder.split('/')[0]; });
-    const initialYear = years[0] || '';
     const yearButtons = years.map(function (year) {
-      return '<button class="gallery-year-button' + (year === initialYear ? ' is-active' : '') + '" type="button" data-gallery-year="' + escapeHtml(year) + '">' + escapeHtml(year) + '</button>';
+      return '<button class="gallery-year-button" type="button" data-gallery-year="' + escapeHtml(year) + '" aria-pressed="false">' + escapeHtml(year) + '</button>';
     }).join('');
     const folderGroups = years.map(function (year) {
       const folders = items.map(function (item) { return item.folder; }).filter(function (folder, index, all) {
         return folder.split('/')[0] === year && all.indexOf(folder) === index;
       }).sort();
-      return '<div class="gallery-folder-group" data-gallery-year-group="' + escapeHtml(year) + '"' + (year === initialYear ? '' : ' hidden') + '>' + folders.map(function (folder) {
+      return '<div class="gallery-folder-group" data-gallery-year-group="' + escapeHtml(year) + '" hidden>' + folders.map(function (folder) {
         const item = items.find(function (entry) { return entry.folder === folder && entry.folderLabel; });
         const label = (item && item.folderLabel) || folder.split('/').slice(1).join(' / ');
-        return '<button class="gallery-folder-button" type="button" data-gallery-folder="' + escapeHtml(folder) + '">' + escapeHtml(label) + '</button>';
+        return '<button class="gallery-folder-button" type="button" data-gallery-folder="' + escapeHtml(folder) + '" aria-pressed="false">' + escapeHtml(label) + '</button>';
       }).join('') + '</div>';
     }).join('');
     const photos = items.map(function (item) {
-      return '<figure class="gallery-item" data-gallery-item data-gallery-folder="' + escapeHtml(item.folder) + '"><button class="gallery-image-button" type="button" data-gallery-image="' + escapeHtml(item.image) + '" data-gallery-alt="' + escapeHtml(item.alt) + '" aria-label="View photo in full size">' + image(item.image, '+', item.alt, '') + '</button></figure>';
+      return '<figure class="gallery-item" data-gallery-item data-gallery-folder="' + escapeHtml(item.folder) + '"><button class="gallery-image-button" type="button" data-gallery-image="' + escapeHtml(item.image) + '" data-gallery-alt="' + escapeHtml(item.alt) + '" aria-label="Enlarge photo: ' + escapeHtml(item.alt) + '">' + image(item.image, '+', item.alt, '') + '</button></figure>';
     }).join('');
-    return '<div class="gallery-browser"><div class="gallery-level"><button class="gallery-all-button is-active" type="button" data-gallery-all>All photos</button><div class="gallery-years" role="group" aria-label="Gallery years">' + yearButtons + '</div></div><div class="gallery-folders" role="group" aria-label="Gallery folders">' + folderGroups + '</div><div class="gallery-grid">' + photos + '</div><div class="gallery-lightbox" hidden role="dialog" aria-modal="true" aria-label="Expanded gallery image"><button class="gallery-lightbox-close" type="button" aria-label="Close image">×</button><img alt=""></div></div>';
+    return '<div class="gallery-browser"><div class="gallery-level"><button class="gallery-all-button is-active" type="button" data-gallery-all aria-pressed="true">All photos</button><div class="gallery-years" role="group" aria-label="Gallery years">' + yearButtons + '</div></div><div class="gallery-folders" hidden role="group" aria-label="Gallery folders">' + folderGroups + '</div><div class="gallery-grid">' + photos + '</div><div class="gallery-lightbox" hidden role="dialog" aria-modal="true" aria-label="Expanded gallery image"><button class="gallery-lightbox-close" type="button" aria-label="Close image">×</button><img alt=""></div></div>';
   }
 
   function setupGallery() {
@@ -854,19 +858,27 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     const folderButtons = browser.querySelectorAll('[data-gallery-folder]');
     const yearButtons = browser.querySelectorAll('[data-gallery-year]');
     const allButton = browser.querySelector('[data-gallery-all]');
+    const foldersWrap = browser.querySelector('.gallery-folders');
+    const folderGroups = browser.querySelectorAll('[data-gallery-year-group]');
     function filterPhotos(folder, year) {
       browser.querySelectorAll('[data-gallery-item]').forEach(function (item) {
         item.hidden = folder ? item.dataset.galleryFolder !== folder : (year ? item.dataset.galleryFolder.split('/')[0] !== year : false);
       });
     }
     function setActive(buttons, active) {
-      buttons.forEach(function (item) { item.classList.toggle('is-active', item === active); });
+      buttons.forEach(function (item) {
+        const isActive = item === active;
+        item.classList.toggle('is-active', isActive);
+        item.setAttribute('aria-pressed', String(isActive));
+      });
     }
     allButton.addEventListener('click', function () {
       setActive(yearButtons, null);
       setActive(folderButtons, null);
       allButton.classList.add('is-active');
-      browser.querySelectorAll('[data-gallery-year-group]').forEach(function (group) { group.hidden = true; });
+      allButton.setAttribute('aria-pressed', 'true');
+      if (foldersWrap) foldersWrap.hidden = true;
+      folderGroups.forEach(function (group) { group.hidden = true; });
       filterPhotos('', '');
     });
     yearButtons.forEach(function (button) {
@@ -875,7 +887,9 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
         setActive(yearButtons, button);
         setActive(folderButtons, null);
         allButton.classList.remove('is-active');
-        browser.querySelectorAll('[data-gallery-year-group]').forEach(function (group) { group.hidden = group.dataset.galleryYearGroup !== year; });
+        allButton.setAttribute('aria-pressed', 'false');
+        if (foldersWrap) foldersWrap.hidden = false;
+        folderGroups.forEach(function (group) { group.hidden = group.dataset.galleryYearGroup !== year; });
         filterPhotos('', year);
       });
     });
@@ -884,19 +898,22 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
         setActive(yearButtons, null);
         setActive(folderButtons, button);
         allButton.classList.remove('is-active');
-        browser.querySelectorAll('[data-gallery-year-group]').forEach(function (group) { group.hidden = true; });
+        allButton.setAttribute('aria-pressed', 'false');
+        if (foldersWrap) foldersWrap.hidden = true;
+        folderGroups.forEach(function (group) { group.hidden = true; });
         filterPhotos(button.dataset.galleryFolder, '');
       });
     });
-    browser.querySelectorAll('[data-gallery-year-group]').forEach(function (group) { group.hidden = group.dataset.galleryYearGroup !== (yearButtons[0] && yearButtons[0].dataset.galleryYear); });
     const lightbox = browser.querySelector('.gallery-lightbox');
     const lightboxImage = lightbox.querySelector('img');
     const galleryCloseBtn = lightbox.querySelector('.gallery-lightbox-close');
+    trapFocus(lightbox);
     browser.querySelectorAll('[data-gallery-image]').forEach(function (button) {
       button.addEventListener('click', function () {
         lastModalTrigger = button;
         lightboxImage.src = button.dataset.galleryImage;
         lightboxImage.alt = button.dataset.galleryAlt || 'Gallery photo';
+        lightbox.setAttribute('aria-label', lightboxImage.alt);
         lightbox.hidden = false;
         document.body.classList.add('gallery-is-open');
         if (galleryCloseBtn) galleryCloseBtn.focus();
@@ -914,7 +931,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     const feedback = document.createElement('div');
     feedback.className = 'form-feedback is-success';
     feedback.setAttribute('role', 'status');
-    feedback.innerHTML = '<strong>Draft ready!</strong> Opening ' + escapeHtml(serviceName) + '… If your browser blocked popups, <a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">click here to open manually ↗</a>';
+    feedback.innerHTML = '<strong>Draft ready.</strong> Opening ' + escapeHtml(serviceName) + '… If your browser blocked popups, <a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">open manually</a>.';
     formElement.append(feedback);
   }
 
@@ -922,9 +939,10 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     if (!Object.prototype.hasOwnProperty.call(pages, key)) key = 'notFound';
     let content;
     if (key === 'home') {
+      const homePage = pages.home;
       content = {
-        lede: 'A student community at DBIT exploring cybersecurity through workshops, practice labs, and campus CTFs.',
-        body: '<div class="home-hero-visual"></div><div class="home-actions"><a class="button button-primary" href="#/events">Explore events →</a><a class="button button-ghost" href="#/about">About the club</a></div><section class="intro"><p class="eyebrow">Getting Started</p><h2>Start with curiosity, not experience.</h2><p>Most members join with zero prior security background. Come to a workshop, ask questions, break things safely in a lab, and learn alongside peers from any branch.</p></section><section class="home-focus-list" aria-label="Club activities"><div class="home-focus-item"><strong>Workshops &amp; Labs</strong><p>Hands-on sessions covering Linux basics, web vulnerabilities, and network fundamentals.</p></div><div class="home-focus-item"><strong>Campus CTFs</strong><p>Beginner-friendly challenges where you learn by inspecting code, traffic, and puzzles.</p></div><div class="home-focus-item"><strong>Open to Everyone</strong><p>Students from all branches and semesters are welcome—no prerequisites needed.</p></div></section>'
+        heroHtml: '<section class="home-hero-grid"><div class="home-hero-copy"><p class="eyebrow">' + escapeHtml(homePage.eyebrow) + '</p><h1>' + escapeHtml(homePage.title) + '</h1><p class="hero-lede">A student community at DBIT exploring cybersecurity through workshops, practice labs, and campus CTFs.</p><div class="home-actions"><a class="button button-primary" href="#/events">Explore events</a><a class="button button-ghost" href="#/about">About the club</a></div></div><div class="home-hero-visual"></div></section>',
+        body: '<section class="intro"><p class="eyebrow">Getting Started</p><h2>Start with curiosity, not prior experience.</h2><p>Most members join with zero prior security background. Come to a workshop, ask questions, break things safely in a lab, and learn alongside peers from any branch.</p></section><section class="home-focus-list" aria-label="Club activities"><div class="home-focus-item"><strong>Workshops &amp; Labs</strong><p>Hands-on sessions covering Linux basics, web vulnerabilities, and network fundamentals.</p></div><div class="home-focus-item"><strong>Campus CTFs</strong><p>Beginner-friendly challenges where you learn by inspecting code, traffic, and puzzles.</p></div><div class="home-focus-item"><strong>Open to Everyone</strong><p>Students from all branches and semesters are welcome, with no prerequisites.</p></div></section>'
       };
     } else if (key === 'events') {
       content = { lede: 'Workshops, guest talks, bootcamps, and club sessions held across academic years.', body: eventsMarkup(window.eventsData || []) };
@@ -946,11 +964,11 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
       };
     } else if (key === 'ctf') {
       content = {
-        lede: 'Practice exercises for DBIT students—inspect source, check headers, and decode simple challenges.',
+        lede: 'Practice exercises for DBIT students. Inspect source, check headers, and decode starter challenges.',
         body: ctfMarkup(window.challengesData || [])
       };
     } else if (key === 'membership') {
-      content = { lede: 'Open to all DBIT students regardless of branch or year.', body: '<div class="split-content"><article class="info-panel"><p class="eyebrow">Start Here</p><h2>Come to a session.</h2><p>Drop into any open workshop or session and introduce yourself. Prior experience in security or programming is never required.</p><a class="button button-primary" href="#/submission">Register your interest →</a></article><article class="info-panel"><p class="eyebrow">What We Cover</p><ul class="clean-list"><li>Security fundamentals &amp; Linux basics</li><li>CTFs and guided practice labs</li><li>Web &amp; application security</li><li>Campus awareness campaigns</li></ul></article></div>' };
+      content = { lede: 'Open to all DBIT students regardless of branch or year.', body: '<div class="split-content"><article class="info-panel"><p class="eyebrow">Start Here</p><h2>Come to a session.</h2><p>Drop into any open workshop or session and introduce yourself. Prior experience in security or programming is never required.</p><a class="button button-primary" href="#/submission">Register your interest</a></article><article class="info-panel"><p class="eyebrow">What We Cover</p><ul class="clean-list"><li>Security fundamentals &amp; Linux basics</li><li>CTFs and guided practice labs</li><li>Web &amp; application security</li><li>Campus awareness campaigns</li></ul></article></div>' };
     } else if (key === 'submission') {
       content = {
         lede: 'Share a few details to join the club. Pick Gmail or WhatsApp below to send your info to our coordinators.',
@@ -966,23 +984,27 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
         lede: 'How this static site handles your information and the conduct we expect in club labs.',
         body: '<div class="split-content"><article class="info-panel"><p class="eyebrow">Your Privacy</p><h2>No tracking or accounts.</h2><p>This website runs completely as static files with no login system, analytics scripts, or database storage. Anything you type into a form stays in your browser until you click send, which passes the draft straight to your own Gmail or WhatsApp app.</p></article><article class="info-panel"><p class="eyebrow">Club Ethics</p><h2>Practice responsibly.</h2><p>Club sessions, labs, and CTF puzzles are meant purely for defensive learning and authorized testing inside sandbox environments. Members agree to respect system boundaries and follow institute rules.</p></article></div>'
       };
-    } else if (key === 'notFound') {
+    } else {
       content = {
         lede: 'The requested page was not found.',
-        body: '<div class="split-content"><article class="info-panel"><p class="eyebrow">Status · 404</p><h2>Page Not Found</h2><p>The link you followed may be broken or the page may have been moved. Return to the home page or contact the team.</p><div class="home-actions" style="margin-top:1.5rem"><a class="button button-primary" href="#/">Return to Home →</a><a class="button button-ghost" href="#/contact">Contact the club</a></div></article></div>'
+        body: '<div class="split-content"><article class="info-panel"><p class="eyebrow">Error 404</p><h2>Page Not Found</h2><p>The link you followed may be broken or the page may have been moved. Return to the home page or contact the team.</p><div class="home-actions inline-actions"><a class="button button-primary" href="#/">Return to home</a><a class="button button-ghost" href="#/contact">Contact the club</a></div></article></div>'
       };
-    } else {
-      content = { lede: 'This section is currently being updated with latest materials.', body: '<div class="split-content"><article class="info-panel"><p class="eyebrow">Information</p><h2>' + (pages[key] ? pages[key].label : 'Overview') + '</h2><p>Details and updates for this section will be published soon. Please check back shortly or get in touch with our team.</p><div class="home-actions" style="margin-top:1.5rem"><a class="button button-primary" href="#/">Return to Home →</a><a class="button button-ghost" href="#/contact">Contact Coordinators</a></div></article></div>' };
     }
     app.innerHTML = shell(key, content);
     if (key === 'home') mountSecurityLogo(app.querySelector('.home-hero-visual'));
     if (key === 'gallery') setupGallery();
     if (key === 'events') setupEvents(window.eventsData || []);
     if (key === 'team') setupTeam();
-    if (key === 'awareness') setupAwareness(window.awarenessData || []);
+    if (key === 'awareness') setupAwareness();
     if (key === 'ctf') setupCtf();
     document.title = pages[key].label + ' | Security Club DBIT';
-    navigation.querySelectorAll('a').forEach(function (link) { link.classList.toggle('active', link.dataset.page === key); });
+    if (metaDesc && pages[key].description) metaDesc.setAttribute('content', pages[key].description);
+    navLinks.forEach(function (link) {
+      const isCurrent = link.dataset.page === key;
+      link.classList.toggle('active', isCurrent);
+      if (isCurrent) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
     const contactForm = app.querySelector('#contact-form');
     if (contactForm) contactForm.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -1242,11 +1264,20 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
   }
 
   function route() {
+    const existingModal = document.querySelector('.event-detail-overlay');
+    if (existingModal) {
+      existingModal.remove();
+      document.body.classList.remove('event-is-open');
+    }
+    if (document.body.classList.contains('gallery-is-open')) {
+      lastModalTrigger = null;
+      closeActiveLightbox();
+    }
     const raw = String(location.hash || '').replace(/^#\/?/, '').trim();
     const cleanKey = (raw.split('?')[0].split('/')[0] || 'home').toLowerCase();
     const validKey = Object.prototype.hasOwnProperty.call(pages, cleanKey) ? cleanKey : 'notFound';
     render(validKey);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   window.addEventListener('hashchange', route);

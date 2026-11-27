@@ -4,8 +4,8 @@
   "description": "Official cybersecurity student club portal at Don Bosco Institute of Technology (DBIT), Mumbai.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#060913",
-  "theme_color": "#00d9f5",
+  "background_color": "#0b0f12",
+  "theme_color": "#00d2b4",
   "icons": [
     {
       "src": "assets/security-club-logo-small.png",
@@ -21,4 +21,3 @@
     }
   ]
 }
-

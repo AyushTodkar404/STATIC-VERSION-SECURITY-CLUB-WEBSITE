@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /image-optimizer.html
+Disallow: /CyberSecurity-Cursor-Theme/
+
+Sitemap: https://securityclub.dbit.in/sitemap.xml

@@ -4,37 +4,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#05080c">
+  <meta name="theme-color" content="#0b0f12">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="canonical" href="https://securityclub.dbit.in/">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; base-uri 'self'; form-action 'self' https://mail.google.com https://wa.me;">
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://mail.google.com https://wa.me;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()">
   <meta name="description"
-    content="Security Club DBIT - explore, learn and build practical cybersecurity skills at Don Bosco Institute of Technology.">
+    content="Security Club DBIT — student cybersecurity community at Don Bosco Institute of Technology exploring workshops, defense labs, and campus CTFs.">
   <meta property="og:title" content="Security Club | DBIT">
   <meta property="og:description"
     content="Explore, learn and build practical cybersecurity skills. Workshops, CTFs, and hands-on defence labs.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/security-club-logo.png">
+  <meta property="og:url" content="https://securityclub.dbit.in/">
+  <meta property="og:image" content="https://securityclub.dbit.in/assets/security-club-logo.png">
   <meta property="og:site_name" content="Security Club DBIT">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Security Club | DBIT">
   <meta name="twitter:description"
     content="Explore, learn and build practical cybersecurity skills. Workshops, CTFs, and hands-on defence labs.">
-  <meta name="twitter:image" content="assets/security-club-logo.png">
+  <meta name="twitter:image" content="https://securityclub.dbit.in/assets/security-club-logo.png">
   <meta name="ctf-flag" content="SC{welcome_to_security_club}">
   <title>Security Club | DBIT</title>
   <link rel="icon" href="assets/security-club-logo-small.png" type="image/png">
-  <link rel="preload" as="image" href="assets/security-club-logo-small.png" type="image/png" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=19">
-  <link rel="stylesheet" href="SecurityLogoTrace.css">
+  <link rel="stylesheet" href="styles.css?v=21">
+  <link rel="stylesheet" href="SecurityLogoTrace.css?v=2">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Security Club DBIT",
+      "url": "https://securityclub.dbit.in/",
+      "logo": "https://securityclub.dbit.in/assets/security-club-logo.png",
+      "email": "securityclubdbit@gmail.com",
+      "parentOrganization": {
+        "@type": "CollegeOrUniversity",
+        "name": "Don Bosco Institute of Technology, Mumbai"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/security-club-dbit-801708404/",
+        "https://www.instagram.com/securityclubdbit"
+      ]
+    }
+  </script>
 </head>
 
 <body>
@@ -46,7 +65,7 @@
         <img class="loader-logo-img" src="assets/security-club-logo-small.png" alt="Security Club DBIT Logo" width="62" height="62" fetchpriority="high">
       </div>
       <div class="loader-meta">
-        <h1 class="loader-title">Security Club <small>DBIT</small></h1>
+        <p class="loader-title">Security Club <small>DBIT</small></p>
         <p class="loader-tagline">Stay connected, stay secure.</p>
       </div>
     </div>
@@ -95,16 +114,16 @@
           CTFs, and student projects at DBIT.</p>
       </div>
       <div>
-        <h3>Contact</h3>
+        <h2>Contact</h2>
         <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=securityclubdbit%40gmail.com" target="_blank" rel="noopener noreferrer">securityclubdbit@gmail.com</a>
         <a href="tel:+918369448072">+91 83694 48072</a>
-        <a href="https://wa.me/918369448072" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
-        <a href="https://www.instagram.com/securityclubdbit" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+        <a href="https://wa.me/918369448072" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a href="https://www.instagram.com/securityclubdbit" target="_blank" rel="noopener noreferrer">Instagram</a>
         <a href="https://www.linkedin.com/in/security-club-dbit-801708404/" target="_blank"
-          rel="noopener noreferrer">LinkedIn ↗</a>
+          rel="noopener noreferrer">LinkedIn</a>
       </div>
       <div>
-        <h3>Explore</h3>
+        <h2>Explore</h2>
         <a href="#/events">Events</a>
         <a href="#/team">Team</a>
         <a href="#/gallery">Gallery</a>
@@ -118,12 +137,12 @@
   </footer>
   <script defer src="events/events.js"></script>
   <script defer src="flagships/flagships.js"></script>
-  <script defer src="ctf/challenges.js?v=2"></script>
+  <script defer src="ctf/challenges.js?v=3"></script>
   <script defer src="team/team.js"></script>
-  <script defer src="awareness/awareness.js"></script>
+  <script defer src="awareness/awareness.js?v=2"></script>
   <script defer src="gallery/gallery.js?v=4"></script>
   <script defer src="cursor.js?v=3"></script>
-  <script type="module" src="script.js?v=13"></script>
+  <script type="module" src="script.js?v=15"></script>
 </body>
 
 </html>

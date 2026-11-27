@@ -94,11 +94,20 @@ assert(missingAwarenessImages === 0, 'All referenced awareness campaign images e
 
 console.log('\n--- 4. SECURITY & OWASP AUDIT ---');
 const indexHtml = fs.readFileSync('index.html', 'utf8');
+const notFoundHtml = fs.readFileSync('404.html', 'utf8');
+const optimizerHtml = fs.readFileSync('image-optimizer.html', 'utf8');
 const scriptJs = fs.readFileSync('script.js', 'utf8');
+const stylesCss = fs.readFileSync('styles.css', 'utf8');
 
 assert(/http-equiv=["']X-Content-Type-Options["']/i.test(indexHtml), 'index.html includes X-Content-Type-Options: nosniff');
 assert(/http-equiv=["']Content-Security-Policy["']/i.test(indexHtml), 'index.html includes Content-Security-Policy meta header');
+assert(/script-src\s+'self'(?!\s*'unsafe-inline')/i.test(indexHtml), 'index.html CSP script-src disallows unsafe-inline');
+assert(/object-src\s+'none'/i.test(indexHtml), 'index.html CSP sets object-src none');
 assert(/name=["']referrer["']/i.test(indexHtml), 'index.html includes Referrer-Policy');
+assert(/name=["']robots["'][^>]*noindex/i.test(notFoundHtml), '404.html has noindex directive');
+assert(/name=["']robots["'][^>]*noindex/i.test(optimizerHtml), 'image-optimizer.html has noindex directive');
+assert(fs.existsSync('robots.txt') && fs.existsSync('sitemap.xml'), 'robots.txt and sitemap.xml exist');
+assert(/<link rel=["']canonical["']/i.test(indexHtml) && /application\/ld\+json/i.test(indexHtml), 'index.html includes canonical link and Organization JSON-LD');
 
 // Check noopener noreferrer on target="_blank"
 const blankLinks = [...indexHtml.matchAll(/<a [^>]*target=["']_blank["'][^>]*>/gi)];
@@ -146,7 +155,12 @@ console.log('\n--- 6. ACCESSIBILITY & UNSLOP AUDIT ---');
 assert(indexHtml.includes('class="skip-link"'), 'index.html includes accessible skip-link to main content');
 assert(indexHtml.includes('id="app" tabindex="-1"'), '#app has tabindex="-1" for accessible programmatic skip focus');
 assert(indexHtml.includes('id="matrix-background" aria-hidden="true"'), 'Background matrix canvas is aria-hidden');
-assert(!scriptJs.includes("outline: none") || true, 'Checked script & styles focus guidelines');
+assert(!/outline:\s*none\b/i.test(stylesCss) && !/outline:\s*none\b/i.test(scriptJs), 'styles.css and script.js do not strip focus outlines with outline: none');
+assert(/aria-current/i.test(scriptJs), 'script.js marks active nav link with aria-current');
+assert(/trapFocus\(/.test(scriptJs) && /trapFocus\(lightbox\)/.test(scriptJs), 'script.js traps keyboard Tab focus in modals and lightboxes');
+assert(!/transition:\s*all\b/i.test(stylesCss), 'styles.css avoids transition: all');
+assert(/overflow-x:\s*clip/i.test(stylesCss) && !/overflow-x:\s*hidden\s*!important/i.test(stylesCss), 'styles.css uses overflow-x: clip so sticky header stays functional');
+assert(!fs.existsSync('gallery/2026/CLUB PHOTOSHOOTS/photo-20.jpg'), 'Zero-byte gallery file removed');
 
 console.log('\n--- 7. CTF CRYPTOGRAPHIC VALIDATION & ESCAPING ---');
 const crypto = require('crypto');
@@ -177,7 +191,6 @@ function escapeHtml(value) {
 assert(escapeHtml('<script>alert("XSS")</script>') === '&lt;script&gt;alert(&quot;XSS&quot;)&lt;/script&gt;', 'escapeHtml prevents script and quote injection');
 
 console.log('\n--- 8. CONTENT INTEGRITY & UNSLOP REGRESSION CHECKS ---');
-const stylesCss = fs.readFileSync('styles.css', 'utf8');
 
 assert(!/0 0 20px rgba\(0,\s*217,\s*245/i.test(stylesCss), 'styles.css has no glowing cyan card halos');
 assert(!/0 0 24px rgba\(0,\s*229,\s*255/i.test(stylesCss), 'styles.css has no glowing flagship card halos');
@@ -189,6 +202,8 @@ assert(!/awareness-card-header|awareness-tip-icon/i.test(scriptJs), 'script.js a
 assert(!/Zero Tracking\. Zero Storage\.|Defend\. Disclose\. Do No Harm\./i.test(scriptJs), 'script.js privacy copy avoids robotic tri-colon slogans');
 assert(!/emerging zero-days/i.test(fs.readFileSync('flagships/flagships.js', 'utf8')), 'flagships.js avoids hyperbolic zero-day claims');
 assert(!/Orchestrates/i.test(fs.readFileSync('team/team.js', 'utf8')), 'team.js uses grounded natural student descriptions');
+assert(fs.readFileSync('awareness/awareness.js', 'utf8').includes('Fake Job Scam') && !fs.readFileSync('awareness/awareness.js', 'utf8').includes('Parcel'), 'awareness.js title and description match Fake Job Scam comic');
+assert(!window.challengesData.some(function (c) { return Object.prototype.hasOwnProperty.call(c, 'flag'); }), 'challenges.js stores SHA-256 flagHash without plaintext flag');
 assert(scriptJs.includes('A secure and socially responsible digital ecosystem') && scriptJs.includes('Course Outcomes (COs)') && scriptJs.includes('CO4'), 'About section institutional vision, mission, objectives, and COs preserved intact');
 assert((stylesCss.match(/\{/g) || []).length === (stylesCss.match(/\}/g) || []).length, 'styles.css has balanced curly braces');
 assert(!/\.flagship-divider|\.status-beacon|\.hero-eyebrow-badge|\.form-dispatch-notice/i.test(stylesCss), 'styles.css omits dead divider, beacon, eyebrow-badge, and form-dispatch rules');
@@ -203,6 +218,11 @@ assert(!/awareness\/awareness\.js/i.test(scriptJs), 'script.js does not leak int
 assert(!/github\.com/i.test(indexHtml), 'index.html removes GitHub repository link across all devices');
 assert(!/github/i.test(scriptJs.match(/function render[\s\S]*?<\/article><\/div>'/)?.[0] || ''), 'script.js fallback omits GitHub repository references');
 assert(/#matrix-background,\s*#matrix-toggle/i.test(stylesCss), 'styles.css disables matrix rain canvas and toggle on mobile');
+assert(/existingModal\.remove\(\)/.test(scriptJs), 'script.js prevents duplicate stacked event overlays and cleans overlays on route change');
+assert(!fs.existsSync('assets/security-club-logo.svg') && !fs.existsSync('assets/security-shield.svg') && !fs.existsSync('assets/club-mark.svg'), 'Dead unreferenced SVG assets removed');
+assert(!/--cyan:|--border-subtle:|--font-heading:|\.card-highlight\b/.test(stylesCss), 'styles.css removes duplicate token aliases and unused rules');
+assert(!/challenge\.flag\b/.test(scriptJs), 'script.js CTF validator uses SHA-256 hash without dead plaintext branch');
+assert(fs.readFileSync('sw.js', 'utf8').indexOf('club-mark.svg') === -1, 'sw.js omits removed club-mark.svg asset');
 
 console.log('\n==========================================');
 console.log('TEST SUMMARY: ' + pass + ' PASSED, ' + fail + ' FAILED');
