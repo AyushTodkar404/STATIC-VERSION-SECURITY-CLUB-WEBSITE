@@ -40,8 +40,12 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
 
   function image(path, fallback, alt, className, priority) {
     const priorityAttr = priority ? ' fetchpriority="high"' : ' loading="lazy"';
-    return '<img' + priorityAttr + ' decoding="async" class="' + (className || 'card-image') + '" src="' + escapeHtml(path) + '" alt="' + escapeHtml(alt) + '" data-image-fallback="' + escapeHtml(fallback) + '" onload="this.classList.add(\'is-loaded\')">';
+    return '<img' + priorityAttr + ' decoding="async" class="' + (className || 'card-image') + '" src="' + escapeHtml(path) + '" alt="' + escapeHtml(alt) + '" data-image-fallback="' + escapeHtml(fallback) + '">';
   }
+
+  app.addEventListener('load', function (event) {
+    if (event.target instanceof HTMLImageElement) event.target.classList.add('is-loaded');
+  }, true);
 
   app.addEventListener('error', function (event) {
     const failedImage = event.target;
@@ -680,6 +684,20 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     });
     updateHud();
 
+    async function checkEnteredFlag(val, challenge) {
+      const clean = val.trim().toLowerCase();
+      if (challenge.flag && clean === String(challenge.flag).trim().toLowerCase()) return true;
+      if (challenge.flagHash && window.crypto && window.crypto.subtle) {
+        try {
+          const enc = new TextEncoder().encode(clean);
+          const buf = await window.crypto.subtle.digest('SHA-256', enc);
+          const hash = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+          return hash === challenge.flagHash.toLowerCase();
+        } catch (_) {}
+      }
+      return false;
+    }
+
     browser.querySelectorAll('.ctf-flag-form').forEach(function (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -691,20 +709,6 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
         const feedback = form.querySelector('.ctf-feedback');
         const entered = (input && input.value || '').trim();
         const card = browser.querySelector('[data-ctf-id="' + formId + '"]');
-
-        async function checkEnteredFlag(val, challenge) {
-          const clean = val.trim().toLowerCase();
-          if (challenge.flag && clean === String(challenge.flag).trim().toLowerCase()) return true;
-          if (challenge.flagHash && window.crypto && window.crypto.subtle) {
-            try {
-              const enc = new TextEncoder().encode(clean);
-              const buf = await window.crypto.subtle.digest('SHA-256', enc);
-              const hash = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-              return hash === challenge.flagHash.toLowerCase();
-            } catch (_) {}
-          }
-          return false;
-        }
 
         checkEnteredFlag(entered, ch).then(function (isCorrect) {
           if (isCorrect) {
@@ -1130,6 +1134,7 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     resize();
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('scroll', function () {
+      if (isMobile() || !isStreamActive || document.hidden) return;
       if (!isScrolling) {
         isScrolling = true;
         pause();
@@ -1181,8 +1186,12 @@ import { mountSecurityLogo } from './SecurityLogoTrace.js';
     if (event.key !== 'Escape') return;
     const modal = document.querySelector('.event-detail-overlay');
     if (modal) {
-      modal.remove();
-      document.body.classList.remove('event-is-open');
+      const closeBtn = modal.querySelector('.event-detail-close');
+      if (closeBtn) closeBtn.click();
+      else {
+        modal.remove();
+        document.body.classList.remove('event-is-open');
+      }
       return;
     }
     if (document.body.classList.contains('gallery-is-open')) {

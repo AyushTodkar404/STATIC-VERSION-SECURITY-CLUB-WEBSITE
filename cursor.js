@@ -2,7 +2,7 @@
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   if (!finePointer.matches) return;
 
-  const targetSelector = 'a, button, input, textarea, select, [role="button"], .cursor-target, .gallery-item, .card, [data-event-id], .info-panel, .opportunities, .option, .hud-toggle-btn, .year-btn, .level-btn, .gallery-folder-button, .gallery-image-button';
+  const targetSelector = 'a, button, input, textarea, select, summary, [role="button"], .gallery-item, .card, .info-panel';
   const cursor = document.createElement('div');
   cursor.className = 'target-cursor-root';
   cursor.setAttribute('aria-hidden', 'true');
@@ -28,17 +28,20 @@
   function updateCursorFrame() {
     rafPending = false;
     cursor.style.transform = 'translate3d(' + pointerX + 'px, ' + pointerY + 'px, 0)';
-    if (activeTarget && activeTarget.isConnected) {
-      const rect = activeTarget.getBoundingClientRect();
-      const positions = [
-        [rect.left - 3, rect.top - 3],
-        [rect.right + 3 - cornerSize, rect.top - 3],
-        [rect.right + 3 - cornerSize, rect.bottom + 3 - cornerSize],
-        [rect.left - 3, rect.bottom + 3 - cornerSize]
-      ];
-      for (let i = 0; i < 4; i++) {
-        corners[i].style.transform = 'translate3d(' + (positions[i][0] - pointerX) + 'px, ' + (positions[i][1] - pointerY) + 'px, 0)';
-      }
+    if (!activeTarget) return;
+    if (!activeTarget.isConnected) {
+      returnToIdle();
+      return;
+    }
+    const rect = activeTarget.getBoundingClientRect();
+    const positions = [
+      [rect.left - 3, rect.top - 3],
+      [rect.right + 3 - cornerSize, rect.top - 3],
+      [rect.right + 3 - cornerSize, rect.bottom + 3 - cornerSize],
+      [rect.left - 3, rect.bottom + 3 - cornerSize]
+    ];
+    for (let i = 0; i < 4; i++) {
+      corners[i].style.transform = 'translate3d(' + (positions[i][0] - pointerX) + 'px, ' + (positions[i][1] - pointerY) + 'px, 0)';
     }
   }
 
@@ -56,11 +59,6 @@
     scheduleCursorFrame();
   }
 
-  function positionCorners(target) {
-    if (!target) return;
-    scheduleCursorFrame();
-  }
-
   function returnToIdle() {
     if (!activeTarget) return;
     activeTarget = null;
@@ -72,9 +70,7 @@
 
   function findTarget(node) {
     if (!(node instanceof Element)) return null;
-    const galleryItem = node.closest('.gallery-item');
-    if (galleryItem) return galleryItem;
-    return node.closest(targetSelector);
+    return node.closest('.gallery-item') || node.closest(targetSelector);
   }
 
   function onPointerOver(event) {
@@ -83,7 +79,7 @@
     if (!target || target === activeTarget) return;
     activeTarget = target;
     cursor.classList.add('is-targeting');
-    positionCorners(target);
+    scheduleCursorFrame();
   }
 
   function onPointerOut(event) {
@@ -92,27 +88,17 @@
     if (nextTarget === activeTarget) return;
     if (nextTarget) {
       activeTarget = nextTarget;
-      positionCorners(nextTarget);
+      scheduleCursorFrame();
     } else {
       returnToIdle();
     }
   }
 
-  function syncTarget() {
-    if (!activeTarget) return;
-    if (!activeTarget.isConnected) returnToIdle();
-    else scheduleCursorFrame();
-  }
-
-  function scheduleSync() {
-    scheduleCursorFrame();
-  }
-
   window.addEventListener('pointermove', moveCursor, { passive: true });
   document.addEventListener('pointerover', onPointerOver);
   document.addEventListener('pointerout', onPointerOut);
-  window.addEventListener('scroll', scheduleSync, { passive: true });
-  window.addEventListener('resize', scheduleSync, { passive: true });
+  window.addEventListener('scroll', scheduleCursorFrame, { passive: true });
+  window.addEventListener('resize', scheduleCursorFrame, { passive: true });
   window.addEventListener('pointerdown', function (event) { if (event.pointerType !== 'touch') cursor.classList.add('is-clicking'); });
   window.addEventListener('pointerup', function (event) { if (event.pointerType !== 'touch') cursor.classList.remove('is-clicking'); });
   window.addEventListener('pointercancel', function (event) { if (event.pointerType !== 'touch') cursor.classList.remove('is-clicking'); });

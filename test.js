@@ -191,7 +191,8 @@ assert(!/emerging zero-days/i.test(fs.readFileSync('flagships/flagships.js', 'ut
 assert(!/Orchestrates/i.test(fs.readFileSync('team/team.js', 'utf8')), 'team.js uses grounded natural student descriptions');
 assert(scriptJs.includes('A secure and socially responsible digital ecosystem') && scriptJs.includes('Course Outcomes (COs)') && scriptJs.includes('CO4'), 'About section institutional vision, mission, objectives, and COs preserved intact');
 assert((stylesCss.match(/\{/g) || []).length === (stylesCss.match(/\}/g) || []).length, 'styles.css has balanced curly braces');
-assert(!/\.flagship-divider/i.test(stylesCss), 'styles.css removes gradient flagship divider lines');
+assert(!/\.flagship-divider|\.status-beacon|\.hero-eyebrow-badge|\.form-dispatch-notice/i.test(stylesCss), 'styles.css omits dead divider, beacon, eyebrow-badge, and form-dispatch rules');
+assert(/ignoreSearch:\s*true/.test(fs.readFileSync('sw.js', 'utf8')) && fs.readFileSync('sw.js', 'utf8').includes('events/events.js'), 'sw.js caches data scripts and matches versioned assets cleanly');
 assert(!/ENVIRONMENT[\s\S]*?Active Labs/i.test(scriptJs), 'ctfMarkup omits fake ENVIRONMENT: Active Labs telemetry stat');
 assert(!/ctf-terminal-hud/i.test(scriptJs), 'script.js ctfMarkup replaces sci-fi HUD with clean overview panel');
 assert(!/ctf-filter-btn/i.test(scriptJs), 'script.js ctfMarkup removes redundant filter buttons for 3 challenges');
