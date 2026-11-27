@@ -182,7 +182,16 @@ const stylesCss = fs.readFileSync('styles.css', 'utf8');
 assert(!/0 0 20px rgba\(0,\s*217,\s*245/i.test(stylesCss), 'styles.css has no glowing cyan card halos');
 assert(!/0 0 24px rgba\(0,\s*229,\s*255/i.test(stylesCss), 'styles.css has no glowing flagship card halos');
 assert(!/<figcaption>/i.test(scriptJs), 'script.js gallery markup omits unnecessary <figcaption> titles on images');
-assert(!/<span class="form-step-num">01<\/span>/i.test(scriptJs.match(/function contactMarkup[\s\S]*?<\/form>/)?.[0] || ''), 'contactMarkup omits fake single-step number badge');
+assert(!/<span class="form-step-num">/i.test(scriptJs), 'script.js omits monospace stepper number badges in forms');
+assert(!/flagship-num-pill|flagship-emblem|flagship-overview-banner|pillar-bullet/i.test(scriptJs), 'script.js flagshipsMarkup omits artificial numbering, procedural emblems, banner boilerplate, and unicode bullets');
+assert(!/team-dept-pill|team-tenure-badge|team-photo-scrim|section-tag-dot/i.test(scriptJs), 'script.js teamCards/teamSections omits redundant pills, photo scrim overlays, and decorative dots');
+assert(!/awareness-card-header|awareness-tip-icon/i.test(scriptJs), 'script.js awarenessMarkup omits uppercase card pill header and custom bullet spans');
+assert(!/Zero Tracking\. Zero Storage\.|Defend\. Disclose\. Do No Harm\./i.test(scriptJs), 'script.js privacy copy avoids robotic tri-colon slogans');
+assert(!/emerging zero-days/i.test(fs.readFileSync('flagships/flagships.js', 'utf8')), 'flagships.js avoids hyperbolic zero-day claims');
+assert(!/Orchestrates/i.test(fs.readFileSync('team/team.js', 'utf8')), 'team.js uses grounded natural student descriptions');
+assert(scriptJs.includes('A secure and socially responsible digital ecosystem') && scriptJs.includes('Course Outcomes (COs)') && scriptJs.includes('CO4'), 'About section institutional vision, mission, objectives, and COs preserved intact');
+assert((stylesCss.match(/\{/g) || []).length === (stylesCss.match(/\}/g) || []).length, 'styles.css has balanced curly braces');
+assert(!/\.flagship-divider/i.test(stylesCss), 'styles.css removes gradient flagship divider lines');
 assert(!/ENVIRONMENT[\s\S]*?Active Labs/i.test(scriptJs), 'ctfMarkup omits fake ENVIRONMENT: Active Labs telemetry stat');
 assert(!/ctf-terminal-hud/i.test(scriptJs), 'script.js ctfMarkup replaces sci-fi HUD with clean overview panel');
 assert(!/ctf-filter-btn/i.test(scriptJs), 'script.js ctfMarkup removes redundant filter buttons for 3 challenges');
@@ -193,10 +202,6 @@ assert(!/awareness\/awareness\.js/i.test(scriptJs), 'script.js does not leak int
 assert(!/github\.com/i.test(indexHtml), 'index.html removes GitHub repository link across all devices');
 assert(!/github/i.test(scriptJs.match(/function render[\s\S]*?<\/article><\/div>'/)?.[0] || ''), 'script.js fallback omits GitHub repository references');
 assert(/#matrix-background,\s*#matrix-toggle/i.test(stylesCss), 'styles.css disables matrix rain canvas and toggle on mobile');
-assert(!/\.flagship-divider\s*\{[^}]*linear-gradient/i.test(stylesCss), 'flagship-divider uses solid border instead of cyan fade gradient');
-assert(!/<span class="form-step-num">/i.test(scriptJs.match(/function submissionFormMarkup[\s\S]*?<\/form>/)?.[0] || ''), 'submissionFormMarkup omits fake multi-step number badges');
-assert(!/pillar-bullet/i.test(scriptJs), 'flagshipsMarkup omits diamond glyph bullets');
-assert(/Course Outcomes \(COs\)/i.test(scriptJs) && /CO1/i.test(scriptJs) && /CO4/i.test(scriptJs), 'aboutMarkup retains all formal Course Outcomes and syllabus data');
 
 console.log('\n==========================================');
 console.log('TEST SUMMARY: ' + pass + ' PASSED, ' + fail + ' FAILED');
